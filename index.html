@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colekta — Tu colección, siempre contigo</title>
+<style>
+  :root {
+    --cream: #F7F2EA;
+    --cream-dark: #EDE6D8;
+    --ink: #1B1F23;
+    --ink-soft: #4A4F55;
+    --ink-muted: #8A8F95;
+    --teal: #1F4E5F;
+    --teal-light: #2A6B82;
+    --teal-pale: #E8F1F4;
+    --gold: #C9A86A;
+    --gold-light: #D4BA85;
+    --gold-pale: #F5EDDF;
+    --rose: #E8B4B8;
+    --sage: #A8C5A0;
+    --slate: #94A3B8;
+    --amber: #F0C674;
+    --white: #FFFFFF;
+    --shadow-sm: 0 1px 3px rgba(27,31,35,0.06);
+    --shadow-md: 0 4px 12px rgba(27,31,35,0.08);
+    --shadow-lg: 0 8px 30px rgba(27,31,35,0.12);
+    --shadow-xl: 0 12px 40px rgba(27,31,35,0.16);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-full: 9999px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Canvas Layout ── */
+  .canvas-wrapper {
+    min-height: 100vh;
+    padding: 24px 16px 40px;
+  }
+
+  .canvas-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .canvas-header h1 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 4px;
+  }
+
+  .canvas-header p {
+    font-size: 11px;
+    color: var(--ink-muted);
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Phone Frame ── */
+  .phone-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+    flex-wrap: wrap;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .phone-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .phone-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    background: var(--white);
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: var(--cream);
+    border-radius: 44px;
+    border: 3px solid var(--ink);
+    overflow: hidden;
+    position: relative;
+    box-shadow: var(--shadow-xl), inset 0 0 0 1px rgba(255,255,255,0.1);
+  }
+
+  .phone-notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 126px;
+    height: 32px;
+    background: var(--ink);
+    border-radius: 0 0 18px 18px;
+    z-index: 100;
+  }
+
+  .phone-notch::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 10px;
+    background: #2a2f35;
+    border-radius: 50%;
+  }
+
+  .phone-screen {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-top: 48px;
+    padding-bottom: 80px;
+    scrollbar-width: none;
+  }
+
+  .phone-screen::-webkit-scrollbar { display: none; }
+
+  /* ── Status Bar ── */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 28px;
+    height: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    position: absolute;
+    top: 34px;
+    left: 0;
+    right: 0;
+    z-index: 50;
+  }
+
+  .status-bar .time { font-size: 13px; font-weight: 700; }
+  .status-icons { display: flex; gap: 5px; font-size: 11px; }
+
+  /* ── Bottom Tab Bar ── */
+  .tab-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 78px;
+    background: var(--white);
+    border-top: 1px solid rgba(27,31,35,0.06);
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    padding-top: 8px;
+    z-index: 90;
+  }
+
+  .tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    padding: 4px 12px;
+    border: none;
+    background: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tab-item .tab-icon {
+    font-size: 22px;
+    line-height: 1;
+    transition: transform 0.2s;
+  }
+
+  .tab-item .tab-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    transition: color 0.2s;
+  }
+
+  .tab-item.active .tab-icon { transform: scale(1.1); }
+  .tab-item.active .tab-label { color: var(--teal); font-weight: 700; }
+  .tab-item:active .tab-icon { transform: scale(0.9); }
+
+  /* ── Offline Badge ── */
+  .offline-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--teal-pale);
+    color: var(--teal);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    letter-spacing: 0.3px;
+  }
+
+  .offline-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--sage);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* ── Screen: Home ── */
+  .screen-padding { padding: 16px 20px; }
+
+  .greeting { margin-bottom: 20px; }
+  .greeting .hello {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .greeting .hello span { color: var(--teal); }
+  .greeting .sub {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+
+  .greeting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: white;
+    font-weight: 700;
+    box-shadow: var(--shadow-md);
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  /* KPI Cards */
+  .kpi-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .kpi-card {
+    flex: 1;
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 14px 12px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(27,31,35,0.04);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .kpi-card:active {
+    transform: scale(0.97);
+    box-shadow: var(--shadow-md);
+  }
+
+  .kpi-card .kpi-icon { font-size: 20px; margin-bottom: 6px; }
+  .kpi-card .kpi-value {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .kpi-card .kpi-label {
+    font-size: 10px;
+    color: var(--ink-muted);
+    margin-top: 3px;
+    font-weight: 500;
+  }
+
+  .kpi-card.accent {
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    border: none;
+  }
+  .kpi-card.accent .kpi-value,
+  .kpi-card.accent .kpi-label { color: var(--white); }
+  .kpi-card.accent .kpi-label { opacity: 0.8; }
+
+  /* Section Title */
+  .section-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .section-title h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .section-title .see-all {
+    font-size: 12px;
+    color: var(--teal);
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    background: none;
+  }
+
+  /* Collection List */
+  .collection-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .collection-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--white);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(27,31,35,0.04);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  .collection-item:active { transform: scale(0.98); }
+
+  .coll-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .coll-info { flex: 1; min-width: 0; }
+  .coll-info .coll-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .coll-info .coll-count {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  .coll-progress {
+    width: 100%;
+    height: 4px;
+    background: var(--cream);
+    border-radius: 2px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+
+  .coll-progress-bar {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  .coll-arrow {
+    font-size: 14px;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  /* FAB */
+  .fab {
+    position: absolute;
+    bottom: 92px;
+    right: 20px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--white);
+    font-size: 28px;
+    font-weight: 300;
+    border: none;
+    box-shadow: var(--shadow-lg), 0 0 0 4px rgba(201,168,106,0.2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 80;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .fab:active {
+    transform: scale(0.92);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* ── Screen: Collection Grid ── */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 16px;
+    scrollbar-width: none;
+  }
+
+  .filter-bar::-webkit-scrollbar { display: none; }
+
+  .filter-chip {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: var(--radius-full);
+    font-size: 12px;
+    font-weight: 600;
+    border: 1.5px solid rgba(27,31,35,0.1);
+    background: var(--white);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .filter-chip.active {
+    background: var(--teal);
+    color: var(--white);
+    border-color: var(--teal);
+  }
+
+  .filter-chip:active { transform: scale(0.95); }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--white);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(27,31,35,0.04);
+  }
+
+  .search-bar input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    color: var(--ink);
+    background: transparent;
+  }
+
+  .search-bar input::placeholder { color: var(--ink-muted); }
+  .search-bar .search-icon { font-size: 16px; color: var(--ink-muted); }
+
+  .grid-2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .grid-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(27,31,35,0.04);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .grid-card:active {
+    transform: scale(0.97);
+    box-shadow: var(--shadow-md);
+  }
+
+  .grid-card-img {
+    width: 100%;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    position: relative;
+  }
+
+  .rarity-dot {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--white);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .grid-card-body { padding: 10px 12px 12px; }
+  .grid-card-body .gc-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .grid-card-body .gc-cat {
+    font-size: 10px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  .gc-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  .status-tag {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: var(--radius-full);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .status-mint { background: #E8F5E9; color: #2E7D32; }
+  .status-good { background: #E3F2FD; color: #1565C0; }
+  .status-fair { background: #FFF3E0; color: #E65100; }
+  .status-used { background: #FBE9E7; color: #BF360C; }
+
+  .rarity-tag {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: var(--radius-full);
+    letter-spacing: 0.3px;
+  }
+
+  .rarity-common { background: #ECEFF1; color: #546E7A; }
+  .rarity-rare { background: #E8EAF6; color: #283593; }
+  .rarity-epic { background: #F3E5F5; color: #6A1B9A; }
+  .rarity-legendary { background: var(--gold-pale); color: #8D6E2F; }
+
+  /* ── Screen: Detail ── */
+  .detail-hero {
+    width: 100%;
+    height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+    position: relative;
+  }
+
+  .detail-back {
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(10px);
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .detail-fav {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(10px);
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s;
+  }
+
+  .detail-fav:active { transform: scale(1.2); }
+  .detail-fav.liked { background: #FEE2E2; }
+
+  .detail-body { padding: 20px; }
+
+  .detail-name {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .detail-subtitle {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-bottom: 16px;
+  }
+
+  .detail-tags {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .detail-info-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(27,31,35,0.04);
+  }
+
+  .detail-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(27,31,35,0.04);
+  }
+
+  .detail-info-row:last-child { border-bottom: none; }
+
+  .dir-label {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .dir-value {
+    font-size: 13px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .detail-notes {
+    background: var(--gold-pale);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    margin-top: 4px;
+  }
+
+  .detail-notes .note-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .detail-notes p {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  .detail-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .btn-action {
+    flex: 1;
+    padding: 14px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.15s;
+  }
+
+  .btn-action:active { transform: scale(0.96); }
+
+  .btn-primary {
+    background: var(--teal);
+    color: var(--white);
+  }
+
+  .btn-secondary {
+    background: var(--white);
+    color: var(--ink);
+    border: 1.5px solid rgba(27,31,35,0.1);
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--white);
+  }
+
+  /* ── Screen: Marcos RRSS ── */
+  .frame-preview-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .ig-frame {
+    width: 280px;
+    height: 280px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .ig-frame-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 2;
+  }
+
+  .ig-frame-inner .piece-emoji { font-size: 60px; }
+  .ig-frame-inner .piece-name {
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .ig-frame-inner .piece-collection {
+    font-size: 11px;
+    opacity: 0.8;
+  }
+
+  .frame-styles {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    justify-content: center;
+  }
+
+  .frame-style-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--radius-md);
+    border: 2.5px solid transparent;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 9px;
+    font-weight: 700;
+    transition: all 0.2s;
+    color: var(--ink-soft);
+  }
+
+  .frame-style-btn.active {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px var(--teal-pale);
+  }
+
+  .frame-style-btn .style-icon { font-size: 20px; }
+
+  .frame-style-btn:active { transform: scale(0.93); }
+
+  .share-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .share-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .share-btn:active { transform: scale(0.9); }
+
+  /* ── Screen: Crear Marco ── */
+  .editor-section {
+    margin-bottom: 18px;
+  }
+
+  .editor-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--ink-muted);
+    margin-bottom: 10px;
+  }
+
+  .color-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .color-swatch {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .color-swatch.active {
+    border-color: var(--ink);
+    transform: scale(1.15);
+    box-shadow: var(--shadow-md);
+  }
+
+  .color-swatch:active { transform: scale(0.9); }
+
+  .option-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .option-btn {
+    padding: 8px 16px;
+    border-radius: var(--radius-full);
+    font-size: 12px;
+    font-weight: 600;
+    border: 1.5px solid rgba(27,31,35,0.1);
+    background: var(--white);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .option-btn.active {
+    background: var(--teal);
+    color: var(--white);
+    border-color: var(--teal);
+  }
+
+  .option-btn:active { transform: scale(0.95); }
+
+  .text-input {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid rgba(27,31,35,0.1);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .text-input:focus { border-color: var(--teal); }
+
+  .mini-preview {
+    width: 200px;
+    height: 200px;
+    border-radius: var(--radius-lg);
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: var(--shadow-lg);
+    transition: all 0.3s;
+  }
+
+  .mini-preview-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    z-index: 2;
+  }
+
+  .mini-preview-inner .mp-emoji { font-size: 44px; }
+  .mini-preview-inner .mp-text {
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .mini-preview-inner .mp-sub {
+    font-size: 9px;
+    opacity: 0.7;
+  }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: var(--white);
+    padding: 12px 24px;
+    border-radius: var(--radius-full);
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow-xl);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 1000;
+    pointer-events: none;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(27,31,35,0.5);
+    backdrop-filter: blur(4px);
+    z-index: 500;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .modal-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal-sheet {
+    width: 100%;
+    max-width: 420px;
+    background: var(--white);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    padding: 24px 20px 40px;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .modal-overlay.show .modal-sheet {
+    transform: translateY(0);
+  }
+
+  .modal-handle {
+    width: 36px;
+    height: 4px;
+    background: var(--cream-dark);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .modal-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .modal-subtitle {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-bottom: 20px;
+  }
+
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid rgba(27,31,35,0.1);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--cream);
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--teal); }
+
+  .form-row { display: flex; gap: 10px; }
+  .form-row .form-group { flex: 1; }
+
+  .btn-submit {
+    width: 100%;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: transform 0.15s;
+  }
+
+  .btn-submit:active { transform: scale(0.98); }
+
+  /* ── Responsive ── */
+  @media (max-width: 430px) {
+    .phone-container { gap: 16px; }
+    .phone {
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      border: none;
+      max-width: 390px;
+      max-height: 844px;
+    }
+    .phone-notch { display: none; }
+    .phone-screen { padding-top: 12px; }
+    .status-bar { display: none; }
+    .canvas-wrapper { padding: 0; }
+    .canvas-header { padding: 16px; margin-bottom: 16px; }
+  }
+
+  @media (min-width: 431px) and (max-width: 900px) {
+    .phone { transform: scale(0.85); transform-origin: top center; }
+    .phone-container { gap: 8px; }
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .animate-in {
+    animation: fadeInUp 0.4s ease forwards;
+  }
+
+  .delay-1 { animation-delay: 0.05s; opacity: 0; }
+  .delay-2 { animation-delay: 0.1s; opacity: 0; }
+  .delay-3 { animation-delay: 0.15s; opacity: 0; }
+  .delay-4 { animation-delay: 0.2s; opacity: 0; }
+  .delay-5 { animation-delay: 0.25s; opacity: 0; }
+  .delay-6 { animation-delay: 0.3s; opacity: 0; }
+
+  /* ── Profile Screen Extras ── */
+  .profile-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 0;
+    margin-bottom: 8px;
+  }
+
+  .profile-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--gold));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    color: white;
+    font-weight: 800;
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 12px;
+  }
+
+  .profile-name {
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .profile-handle {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  .profile-stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 16px;
+  }
+
+  .profile-stat {
+    text-align: center;
+  }
+
+  .profile-stat .ps-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .profile-stat .ps-label {
+    font-size: 10px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  .settings-list { display: flex; flex-direction: column; gap: 2px; }
+
+  .settings-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .settings-item:active { background: var(--cream-dark); }
+
+  .settings-item .si-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .settings-item .si-text {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .settings-item .si-arrow {
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+
+  /* Scrollbar for phone */
+  .phone-screen { scroll-behavior: smooth; }
+
+  /* Tagline */
+  .tagline {
+    text-align: center;
+    padding: 16px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-style: italic;
+    letter-spacing: 0.3px;
+  }
+</style>
+</head>
+<body>
+
+<div class="canvas-wrapper">
+  <div class="canvas-header">
+    <h1>✦ Colekta</h1>
+    <p>Tu colección, siempre contigo — Hi-Fi Prototype</p>
+  </div>
+
+  <div class="phone-container">
+
+    <!-- ═══════════ SCREEN 01: HOME ═══════════ -->
+    <div class="phone-slot">
+      <div class="phone-label">01 · Inicio</div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="status-bar">
+          <span class="time">9:41</span>
+          <div class="status-icons">
+            <span>📶</span><span>🔋</span>
+          </div>
+        </div>
+        <div class="phone-screen" id="screen-home">
+          <div class="screen-padding">
+            <div class="greeting animate-in">
+              <div class="greeting-row">
+                <div>
+                  <div class="hello">Hola, <span>Alex</span> 👋</div>
+                  <div class="sub">Tu colección, siempre contigo</div>
+                </div>
+                <div class="avatar">A</div>
+              </div>
+            </div>
+
+            <div style="margin-bottom:16px" class="animate-in delay-1">
+              <span class="offline-badge">Offline Ready</span>
+            </div>
+
+            <div class="kpi-row animate-in delay-2">
+              <div class="kpi-card accent">
+                <div class="kpi-icon">📦</div>
+                <div class="kpi-value">247</div>
+                <div class="kpi-label">Piezas</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon">📁</div>
+                <div class="kpi-value">12</div>
+                <div class="kpi-label">Colecciones</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon">⭐</div>
+                <div class="kpi-value">38</div>
+                <div class="kpi-label">Favoritas</div>
+              </div>
+            </div>
+
+            <div class="section-title animate-in delay-3">
+              <h3>Recientes</h3>
+              <button class="see-all">Ver todo →</button>
+            </div>
+
+            <div class="collection-list">
+              <div class="collection-item animate-in delay-3">
+                <div class="coll-thumb" style="background:#FFF3E0">📮</div>
+                <div class="coll-info">
+                  <div class="coll-name">Estampillas del Mundo</div>
+                  <div class="coll-count">64 piezas · 82% completo</div>
+                  <div class="coll-progress">
+                    <div class="coll-progress-bar" style="width:82%;background:var(--teal)"></div>
+                  </div>
+                </div>
+                <div class="coll-arrow">›</div>
+              </div>
+
+              <div class="collection-item animate-in delay-4">
+                <div class="coll-thumb" style="background:#E8EAF6">🪙</div>
+                <div class="coll-info">
+                  <div class="coll-name">Monedas Antiguas</div>
+                  <div class="coll-count">45 piezas · 60% completo</div>
+                  <div class="coll-progress">
+                    <div class="coll-progress-bar" style="width:60%;background:var(--gold)"></div>
+                  </div>
+                </div>
+                <div class="coll-arrow">›</div>
+              </div>
+
+              <div class="collection-item animate-in delay-5">
+                <div class="coll-thumb" style="background:#F3E5F5">🃏</div>
+                <div class="coll-info">
+                  <div class="coll-name">Cartas Pokémon</div>
+                  <div class="coll-count">89 piezas · 44% completo</div>
+                  <div class="coll-progress">
+                    <div class="coll-progress-bar" style="width:44%;background:#7C3AED"></div>
+                  </div>
+                </div>
+                <div class="coll-arrow">›</div>
+              </div>
+
+              <div class="collection-item animate-in delay-6">
+                <div class="coll-thumb" style="background:#E8F5E9">🎵</div>
+                <div class="coll-info">
+                  <div class="coll-name">Vinilos Clásicos</div>
+                  <div class="coll-count">32 piezas · 91% completo</div>
+                  <div class="coll-progress">
+                    <div class="coll-progress-bar" style="width:91%;background:var(--sage)"></div>
+                  </div>
+                </div>
+                <div class="coll-arrow">›</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tagline">Tu colección, siempre contigo ✦</div>
+        </div>
+
+        <button class="fab" onclick="openModal()">+</button>
+
+        <div class="tab-bar">
+          <button class="tab-item active" onclick="setTab(this)">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-label">Inicio</span>
+          </button>
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">📁</span>
+            <span class="tab-label">Colecciones</span>
+          </button>
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">🖼️</span>
+            <span class="tab-label">Marcos</span>
+          </button>
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">👤</span>
+            <span class="tab-label">Perfil</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ SCREEN 02: COLECCIÓN ═══════════ -->
+    <div class="phone-slot">
+      <div class="phone-label">02 · Colección</div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="status-bar">
+          <span class="time">9:41</span>
+          <div class="status-icons">
+            <span>📶</span><span>🔋</span>
+          </div>
+        </div>
+        <div class="phone-screen">
+          <div class="screen-padding">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+              <div>
+                <div style="font-size:22px;font-weight:800">Estampillas</div>
+                <div style="font-size:12px;color:var(--ink-muted)">64 piezas en tu colección</div>
+              </div>
+              <span class="offline-badge">Offline</span>
+            </div>
+
+            <div class="search-bar">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Buscar en tu colección...">
+            </div>
+
+            <div class="filter-bar" id="filterBar">
+              <button class="filter-chip active" onclick="toggleFilter(this)">Todas</button>
+              <button class="filter-chip" onclick="toggleFilter(this)">📅 Año</button>
+              <button class="filter-chip" onclick="toggleFilter(this)">📊 Estado</button>
+              <button class="filter-chip" onclick="toggleFilter(this)">💎 Rareza</button>
+              <button class="filter-chip" onclick="toggleFilter(this)">🌍 Origen</button>
+            </div>
+
+            <div class="grid-2col">
+              <div class="grid-card">
+                <div class="grid-card-img" style="background:linear-gradient(135deg,#FFF3E0,#FFE0B2)">
+                  📮
+                  <div class="rarity-dot" style="background:var(--gold)"></div>
+                </div>
+                <div class="grid-card-body">
+                  <div class="gc-name">Penny Black 1840</div>
+                  <div class="gc-cat">Reino Unido · 1840</div>
+                  <div class="gc-meta">
+                    <span class="status-tag status-mint">Mint</span>
+                    <span class="rarity-tag rarity-legendary">Legendaria</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-card">
+                <div class="grid-card-img" style="background:linear-gradient(135deg,#E8EAF6,#C5CAE9)">
+                  📯
+                  <div class="rarity-dot" style="background:#7C3AED"></div>
+                </div>
+                <div class="grid-card-body">
+                  <div class="gc-name">Inverted Jenny</div>
+                  <div class="gc-cat">EE.UU. · 1918</div>
+                  <div class="gc-meta">
+                    <span class="status-tag status-good">Bueno</span>
+                    <span class="rarity-tag rarity-epic">Épica</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-card">
+                <div class="grid-card-img" style="background:linear-gradient(135deg,#E8F5E9,#C8E6C9)">
+                  🏔️
+                  <div class="rarity-dot" style="background:var(--teal)"></div>
+                </div>
+                <div class="grid-card-body">
+                  <div class="gc-name">Swiss Cantonal</div>
+                  <div class="gc-cat">Suiza · 1843</div>
+                  <div class="gc-meta">
+                    <span class="status-tag status-fair">Regular</span>
+                    <span class="rarity-tag rarity-rare">Rara</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-card">
+                <div class="grid-card-img" style="background:linear-gradient(135deg,#FBE9E7,#FFCCBC)">
+                  🌸
+                  <div class="rarity-dot" style="background:var(--slate)"></div>
+                </div>
+                <div class="grid-card-body">
+                  <div class="gc-name">Cherry Blossom</div>
+                  <div class="gc-cat">Japón · 1871</div>
+                  <div class="gc-meta">
+                    <span class="status-tag status-mint">Mint</span>
+                    <span class="rarity-tag rarity-common">Común</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-card">
+                <div class="grid-card-img" style="background:linear-gradient(135deg,#F3E5F5,#E1BEE7)">
+                  👑
+                  <div class="rarity-dot" style="background:var(--gold)"></div>
+                </div>
+                <div class="grid-card-body">
+                  <div class="gc-name">Royal Crown</div>
+                  <div class="gc-cat">Suecia · 1855</div>
+                  <div class="gc-meta">
+                    <span class="status-tag status-good">Bueno</span>
+                    <span class="rarity-tag rarity-legendary">Legendaria</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid-card">
+                <div class="grid-card-img" style="background:linear-gradient(135deg,#E0F7FA,#B2EBF2)">
+                  🦅
+                  <div class="rarity-dot" style="background:#7C3AED"></div>
+                </div>
+                <div class="grid-card-body">
+                  <div class="gc-name">Eagle Standard</div>
+                  <div class="gc-cat">Alemania · 1872</div>
+                  <div class="gc-meta">
+                    <span class="status-tag status-used">Usado</span>
+                    <span class="rarity-tag rarity-epic">Épica</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-label">Inicio</span>
+          </button>
+          <button class="tab-item active" onclick="setTab(this)">
+            <span class="tab-icon">📁</span>
+            <span class="tab-label">Colecciones</span>
+          </button>
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">🖼️</span>
+            <span class="tab-label">Marcos</span>
+          </button>
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">👤</span>
+            <span class="tab-label">Perfil</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ SCREEN 03: DETALLE ═══════════ -->
+    <div class="phone-slot">
+      <div class="phone-label">03 · Detalle</div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="status-bar">
+          <span class="time">9:41</span>
+          <div class="status-icons">
+            <span>📶</span><span>🔋</span>
+          </div>
+        </div>
+        <div class="phone-screen">
+          <div class="detail-hero" style="background:linear-gradient(180deg,#FFF3E0 0%,var(--cream) 100%)">
+            <button class="detail-back">←</button>
+            <button class="detail-fav" id="favBtn" onclick="toggleFav(this)">🤍</button>
+            📮
+          </div>
+
+          <div class="detail-body">
+            <div class="detail-name">Penny Black 1840</div>
+            <div class="detail-subtitle">Primera estampilla postal del mundo</div>
+
+            <div class="detail-tags">
+              <span class="status-tag status-mint">✦ Mint</span>
+              <span class="rarity-tag rarity-legendary">💎 Legendaria</span>
+              <span class="offline-badge">Offline</span>
+            </div>
+
+            <div class="detail-info-card">
+              <div class="detail-info-row">
+                <span class="dir-label">Categoría</span>
+                <span class="dir-value">📮 Estampillas</span>
+              </div>
+              <div class="detail-info-row">
+                <span class="dir-label">Fecha</span>
+                <span class="dir-value">6 mayo 1840</span>
+              </div>
+              <div class="detail-info-row">
+                <span class="dir-label">Origen</span>
+                <span class="dir-value">🇬🇧 Reino Unido</span>
+              </div>
+              <div class="detail-info-row">
+                <span class="dir-label">Estado</span>
+                <span class="dir-value">Mint · Sin cancelar</span>
+              </div>
+              <div class="detail-info-row">
+                <span class="dir-label">Valor estimado</span>
+                <span class="dir-value" style="color:var(--gold);font-weight:800">£3,200</span>
+              </div>
+            </div>
+
+            <div class="detail-notes">
+              <div class="note-label">📝 Notas personales</div>
+              <p>Adquirida en subasta Sotheby's, Londres 2019. Certificación de autenticidad incluida. Pieza central de la colección.</p>
+            </div>
+
+            <div class="detail-actions">
+              <button class="btn-action btn-primary">✏️ Editar</button>
+              <button class="btn-action btn-secondary" onclick="showToast('❤️ Añadido a favoritos')">🤍</button>
+              <button class="btn-action btn-gold" onclick="showToast('📤 Link copiado')">📤</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-label">Inicio</span>
+          </button>
+          <button class="tab-item active" onclick="setTab(this)">
+            <span class="tab-icon">📁</span>
+            <span class="tab-label">Colecciones</span>
+          </button>
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">🖼️</span>
+            <span class="tab-label">Marcos</span>
+          </button>
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">👤</span>
+            <span class="tab-label">Perfil</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ SCREEN 04: MARCOS RRSS ═══════════ -->
+    <div class="phone-slot">
+      <div class="phone-label">04 · Marcos RRSS</div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="status-bar">
+          <span class="time">9:41</span>
+          <div class="status-icons">
+            <span>📶</span><span>🔋</span>
+          </div>
+        </div>
+        <div class="phone-screen">
+          <div class="screen-padding">
+            <div style="text-align:center;margin-bottom:4px">
+              <div style="font-size:22px;font-weight:800">Marcos RRSS</div>
+              <div style="font-size:12px;color:var(--ink-muted)">Comparte tu colección con estilo</div>
+            </div>
+
+            <div class="frame-preview-container" style="margin-top:20px">
+              <div class="ig-frame" id="igFrame" style="background:linear-gradient(135deg,#1F4E5F,#2A6B82);border:8px solid var(--gold);">
+                <div class="ig-frame-inner" style="color:white">
+                  <div class="piece-emoji">📮</div>
+                  <div class="piece-name">Penny Black 1840</div>
+                  <div class="piece-collection">Estampillas del Mundo</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="text-align:center;margin-bottom:16px">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--ink-muted)">Formato Instagram 1:1</div>
+            </div>
+
+            <div class="editor-label">Elige un estilo</div>
+            <div class="frame-styles">
+              <button class="frame-style-btn active" onclick="setFrameStyle(this,'clasico')" style="background:#FFF8F0">
+                <span class="style-icon">🏛️</span>
+                Clásico
+              </button>
+              <button class="frame-style-btn" onclick="setFrameStyle(this,'museo')" style="background:#F0F4F8">
+                <span class="style-icon">🖼️</span>
+                Museo
+              </button>
+              <button class="frame-style-btn" onclick="setFrameStyle(this,'minimal')" style="background:#FAFAFA">
+                <span class="style-icon">◻️</span>
+                Minimal
+              </button>
+              <button class="frame-style-btn" onclick="setFrameStyle(this,'vintage')" style="background:#FDF6EC">
+                <span class="style-icon">📜</span>
+                Vintage
+              </button>
+            </div>
+
+            <button class="btn-action btn-primary" style="width:100%;margin-bottom:12px" onclick="showToast('🖼️ Marco creado exitosamente')">
+              ✨ Crear mi marco
+            </button>
+
+            <div class="editor-label" style="text-align:center">Compartir en</div>
+            <div class="share-row">
+              <button class="share-btn" style="background:#E1306C;color:white" onclick="showToast('📸 Abriendo Instagram...')">📸</button>
+              <button class="share-btn" style="background:#25D366;color:white" onclick="showToast('💬 Abriendo WhatsApp...')">💬</button>
+              <button class="share-btn" style="background:#1DA1F2;color:white" onclick="showToast('🐦 Abriendo Twitter...')">🐦</button>
+              <button class="share-btn" style="background:var(--ink);color:white" onclick="showToast('📋 Link copiado')">🔗</button>
+            </div>
+
+            <div class="tagline" style="margin-top:16px">Tu colección, siempre contigo ✦</div>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-label">Inicio</span>
+          </button>
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">📁</span>
+            <span class="tab-label">Colecciones</span>
+          </button>
+          <button class="tab-item active" onclick="setTab(this)">
+            <span class="tab-icon">🖼️</span>
+            <span class="tab-label">Marcos</span>
+          </button>
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">👤</span>
+            <span class="tab-label">Perfil</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ SCREEN 05: CREAR MARCO ═══════════ -->
+    <div class="phone-slot">
+      <div class="phone-label">05 · Crear Marco</div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="status-bar">
+          <span class="time">9:41</span>
+          <div class="status-icons">
+            <span>📶</span><span>🔋</span>
+          </div>
+        </div>
+        <div class="phone-screen">
+          <div class="screen-padding">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+              <button class="detail-back" style="position:static;width:32px;height:32px;font-size:16px">←</button>
+              <div style="font-size:18px;font-weight:800">Crear Marco</div>
+            </div>
+
+            <!-- Live Preview -->
+            <div class="mini-preview" id="miniPreview" style="background:linear-gradient(135deg,var(--teal),var(--teal-light));border:6px solid var(--gold);">
+              <div class="mini-preview-inner" style="color:white">
+                <div class="mp-emoji">📮</div>
+                <div class="mp-text" id="mpText">Penny Black</div>
+                <div class="mp-sub" id="mpSub">@alex.colecta</div>
+              </div>
+            </div>
+
+            <div style="height:20px"></div>
+
+            <!-- Color -->
+            <div class="editor-section">
+              <div class="editor-label">Color principal</div>
+              <div class="color-row">
+                <div class="color-swatch active" style="background:var(--teal)" onclick="setFrameColor(this,'#1F4E5F','#2A6B82')"></div>
+                <div class="color-swatch" style="background:var(--gold)" onclick="setFrameColor(this,'#8D6E2F','#C9A86A')"></div>
+                <div class="color-swatch" style="background:#7C3AED" onclick="setFrameColor(this,'#5B21B6','#7C3AED')"></div>
+                <div class="color-swatch" style="background:#E11D48" onclick="setFrameColor(this,'#9F1239','#E11D48')"></div>
+                <div class="color-swatch" style="background:#059669" onclick="setFrameColor(this,'#065F46','#059669')"></div>
+                <div class="color-swatch" style="background:var(--ink)" onclick="setFrameColor(this,'#1B1F23','#4A4F55')"></div>
+              </div>
+            </div>
+
+            <!-- Borde -->
+            <div class="editor-section">
+              <div class="editor-label">Estilo de borde</div>
+              <div class="option-row" id="borderOptions">
+                <button class="option-btn active" onclick="setBorder(this,'6px solid var(--gold)')">Dorado</button>
+                <button class="option-btn" onclick="setBorder(this,'6px solid white')">Blanco</button>
+                <button class="option-btn" onclick="setBorder(this,'6px dashed rgba(255,255,255,0.4)')">Punteado</button>
+                <button class="option-btn" onclick="setBorder(this,'12px double rgba(255,255,255,0.5)')">Doble</button>
+              </div>
+            </div>
+
+            <!-- Fondo -->
+            <div class="editor-section">
+              <div class="editor-label">Fondo</div>
+              <div class="option-row" id="bgOptions">
+                <button class="option-btn active" onclick="setBg(this,'gradient')">Degradado</button>
+                <button class="option-btn" onclick="setBg(this,'solid')">Sólido</button>
+                <button class="option-btn" onclick="setBg(this,'dark')">Oscuro</button>
+              </div>
+            </div>
+
+            <!-- Texto -->
+            <div class="editor-section">
+              <div class="editor-label">Etiqueta</div>
+              <input type="text" class="text-input" value="Penny Black" placeholder="Nombre de la pieza" oninput="document.getElementById('mpText').textContent=this.value" style="margin-bottom:10px">
+              <input type="text" class="text-input" value="@alex.colecta" placeholder="Tu firma o handle" oninput="document.getElementById('mpSub').textContent=this.value">
+            </div>
+
+            <button class="btn-action btn-gold" style="width:100%;margin-top:8px" onclick="showToast('✅ Marco guardado en tu galería')">
+              💾 Guardar marco
+            </button>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-label">Inicio</span>
+          </button>
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">📁</span>
+            <span class="tab-label">Colecciones</span>
+          </button>
+          <button class="tab-item active" onclick="setTab(this)">
+            <span class="tab-icon">🖼️</span>
+            <span class="tab-label">Marcos</span>
+          </button>
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">👤</span>
+            <span class="tab-label">Perfil</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════ SCREEN 06: PERFIL ═══════════ -->
+    <div class="phone-slot">
+      <div class="phone-label">06 · Perfil</div>
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="status-bar">
+          <span class="time">9:41</span>
+          <div class="status-icons">
+            <span>📶</span><span>🔋</span>
+          </div>
+        </div>
+        <div class="phone-screen">
+          <div class="screen-padding">
+            <div class="profile-header">
+              <div class="profile-avatar">A</div>
+              <div class="profile-name">Alex Collector</div>
+              <div class="profile-handle">@alex.colecta</div>
+              <div class="profile-stats">
+                <div class="profile-stat">
+                  <div class="ps-val">247</div>
+                  <div class="ps-label">Piezas</div>
+                </div>
+                <div class="profile-stat">
+                  <div class="ps-val">12</div>
+                  <div class="ps-label">Colecciones</div>
+                </div>
+                <div class="profile-stat">
+                  <div class="ps-val">38</div>
+                  <div class="ps-label">Favoritas</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-bottom:8px">
+              <span class="offline-badge">Offline Ready</span>
+            </div>
+
+            <div class="settings-list">
+              <div class="settings-item" onclick="showToast('📂 Abriendo mis colecciones')">
+                <div class="si-icon" style="background:var(--teal-pale)">📁</div>
+                <div class="si-text">Mis Colecciones</div>
+                <div class="si-arrow">›</div>
+              </div>
+              <div class="settings-item" onclick="showToast('⭐ Abriendo favoritos')">
+                <div class="si-icon" style="background:var(--gold-pale)">⭐</div>
+                <div class="si-text">Favoritos</div>
+                <div class="si-arrow">›</div>
+              </div>
+              <div class="settings-item" onclick="showToast('📊 Abriendo estadísticas')">
+                <div class="si-icon" style="background:#E8F5E9">📊</div>
+                <div class="si-text">Estadísticas</div>
+                <div class="si-arrow">›</div>
+              </div>
+              <div class="settings-item" onclick="showToast('☁️ Sincronización cloud')">
+                <div class="si-icon" style="background:#E3F2FD">☁️</div>
+                <div class="si-text">Backup & Sync</div>
+                <div class="si-arrow">›</div>
+              </div>
+              <div class="settings-item" onclick="showToast('📤 Exportando datos...')">
+                <div class="si-icon" style="background:#F3E5F5">📤</div>
+                <div class="si-text">Exportar datos</div>
+                <div class="si-arrow">›</div>
+              </div>
+              <div class="settings-item" onclick="showToast('⚙️ Configuración')">
+                <div class="si-icon" style="background:#ECEFF1">⚙️</div>
+                <div class="si-text">Configuración</div>
+                <div class="si-arrow">›</div>
+              </div>
+              <div class="settings-item" onclick="showToast('❓ Centro de ayuda')">
+                <div class="si-icon" style="background:#FFF3E0">❓</div>
+                <div class="si-text">Ayuda</div>
+                <div class="si-arrow">›</div>
+              </div>
+            </div>
+
+            <div class="tagline" style="margin-top:12px">Colekta v1.0 · Hecho con ✦ para coleccionistas</div>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">🏠</span>
+            <span class="tab-label">Inicio</span>
+          </button>
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">📁</span>
+            <span class="tab-label">Colecciones</span>
+          </button>
+          <button class="tab-item" onclick="setTab(this)">
+            <span class="tab-icon">🖼️</span>
+            <span class="tab-label">Marcos</span>
+          </button>
+          <button class="tab-item active" onclick="setTab(this)">
+            <span class="tab-icon">👤</span>
+            <span class="tab-label">Perfil</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /phone-container -->
+</div><!-- /canvas-wrapper -->
+
+<!-- ── Toast ── -->
+<div class="toast" id="toast"></div>
+
+<!-- ── Modal: Nueva Pieza ── -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">+ Nueva pieza</div>
+    <div class="modal-subtitle">Añade un objeto a tu colección</div>
+
+    <div class="form-group">
+      <label>Nombre</label>
+      <input type="text" placeholder="Ej: Penny Black 1840">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Colección</label>
+        <select>
+          <option>Estampillas del Mundo</option>
+          <option>Monedas Antiguas</option>
+          <option>Cartas Pokémon</option>
+          <option>Vinilos Clásicos</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Categoría</label>
+        <select>
+          <option>Estampilla</option>
+          <option>Moneda</option>
+          <option>Carta</option>
+          <option>Figura</option>
+          <option>Vinilo</option>
+          <option>Libro</option>
+          <option>Otro</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Año</label>
+        <input type="text" placeholder="1840">
+      </div>
+      <div class="form-group">
+        <label>Origen</label>
+        <input type="text" placeholder="Reino Unido">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Estado</label>
+        <select>
+          <option>Mint</option>
+          <option>Bueno</option>
+          <option>Regular</option>
+          <option>Usado</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Rareza</label>
+        <select>
+          <option>Común</option>
+          <option>Rara</option>
+          <option>Épica</option>
+          <option>Legendaria</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Valor estimado</label>
+      <input type="text" placeholder="£3,200">
+    </div>
+
+    <div class="form-group">
+      <label>Notas</label>
+      <textarea rows="2" placeholder="Detalles adicionales sobre la pieza..."></textarea>
+    </div>
+
+    <button class="btn-submit" onclick="submitPiece()">Guardar pieza ✦</button>
+  </div>
+</div>
+
+<script>
+  // ── Tab switching ──
+  function setTab(el) {
+    const bar = el.closest('.tab-bar');
+    bar.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ── Filter chips ──
+  function toggleFilter(el) {
+    const bar = el.closest('.filter-bar');
+    bar.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ── Favorite toggle ──
+  function toggleFav(el) {
+    if (el.classList.contains('liked')) {
+      el.classList.remove('liked');
+      el.textContent = '🤍';
+      showToast('Eliminado de favoritos');
+    } else {
+      el.classList.add('liked');
+      el.textContent = '❤️';
+      showToast('❤️ Añadido a favoritos');
+    }
+  }
+
+  // ── Toast ──
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ── Modal ──
+  function openModal() {
+    document.getElementById('modal').classList.add('show');
+  }
+
+  function closeModal(e) {
+    if (e.target === e.currentTarget) {
+      document.getElementById('modal').classList.remove('show');
+    }
+  }
+
+  function submitPiece() {
+    document.getElementById('modal').classList.remove('show');
+    showToast('✅ Pieza guardada exitosamente');
+  }
+
+  // ── Frame Styles (Screen 04) ──
+  const frameStyles = {
+    clasico: {
+      bg: 'linear-gradient(135deg,#1F4E5F,#2A6B82)',
+      border: '8px solid #C9A86A',
+      color: 'white'
+    },
+    museo: {
+      bg: '#F0F4F8',
+      border: '3px solid #1B1F23',
+      color: '#1B1F23'
+    },
+    minimal: {
+      bg: '#FFFFFF',
+      border: '1px solid #E0E0E0',
+      color: '#1B1F23'
+    },
+    vintage: {
+      bg: 'linear-gradient(135deg,#D4A574,#C9956A)',
+      border: '10px double #8B6914',
+      color: '#3E2723'
+    }
+  };
+
+  function setFrameStyle(el, style) {
+    document.querySelectorAll('.frame-style-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+
+    const frame = document.getElementById('igFrame');
+    const s = frameStyles[style];
+    frame.style.background = s.bg;
+    frame.style.border = s.border;
+    frame.querySelector('.ig-frame-inner').style.color = s.color;
+  }
+
+  // ── Frame Editor (Screen 05) ──
+  let currentColor1 = '#1F4E5F';
+  let currentColor2 = '#2A6B82';
+
+  function setFrameColor(el, c1, c2) {
+    document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    currentColor1 = c1;
+    currentColor2 = c2;
+    updatePreview();
+  }
+
+  function setBorder(el, val) {
+    const row = el.closest('.option-row');
+    row.querySelectorAll('.option-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('miniPreview').style.border = val;
+  }
+
+  function setBg(el, type) {
+    const row = el.closest('.option-row');
+    row.querySelectorAll('.option-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    updatePreview();
+  }
+
+  function updatePreview() {
+    const preview = document.getElementById('miniPreview');
+    const bgBtns = document.querySelectorAll('#bgOptions .option-btn');
+    let isGradient = bgBtns[0].classList.contains('active');
+    let isSolid = bgBtns[1].classList.contains('active');
+    let isDark = bgBtns[2].classList.contains('active');
+
+    if (isGradient) {
+      preview.style.background = `linear-gradient(135deg,${currentColor1},${currentColor2})`;
+      preview.querySelector('.mini-preview-inner').style.color = 'white';
+    } else if (isSolid) {
+      preview.style.background = currentColor1;
+      preview.querySelector('.mini-preview-inner').style.color = 'white';
+    } else {
+      preview.style.background = '#1B1F23';
+      preview.querySelector('.mini-preview-inner').style.color = 'white';
+    }
+  }
+
+  // ── Animate progress bars on load ──
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.coll-progress-bar').forEach(bar => {
+      const w = bar.style.width;
+      bar.style.width = '0%';
+      setTimeout(() => { bar.style.width = w; }, 400);
+    });
+  });
+</script>
+
+</body>
+</html>
